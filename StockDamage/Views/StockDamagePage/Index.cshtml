@@ -1,0 +1,414 @@
+@{
+ViewData["Title"] = "Stock Damage";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<!-- Flatpickr CSS - Modern and Beautiful Date Picker -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+<style>
+    /* Custom styling to match the image */
+    .page-header {
+        background-color: #5a6268;
+        color: white;
+        padding: 10px 20px;
+        margin: -16px -16px 20px -16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .page-header h5 {
+        margin: 0;
+        font-size: 16px;
+    }
+
+    .header-icons i {
+        margin-left: 15px;
+        cursor: pointer;
+    }
+
+    .form-section {
+        background-color: #f8f9fa;
+        padding: 20px;
+        border-radius: 4px;
+    }
+
+    .form-label {
+        font-size: 13px;
+        font-weight: 500;
+        margin-bottom: 4px;
+    }
+
+    .form-control, .form-select {
+        font-size: 13px;
+        height: 32px;
+        padding: 4px 8px;
+    }
+
+    textarea.form-control {
+        height: auto;
+    }
+
+    .btn-add {
+        background-color: #6c757d;
+        color: white;
+        font-size: 13px;
+        padding: 6px 20px;
+    }
+
+    .btn-save {
+        background-color: #6c757d;
+        color: white;
+        font-size: 13px;
+        padding: 6px 30px;
+    }
+
+    .table-section {
+        margin-top: 20px;
+    }
+
+    .table {
+        font-size: 13px;
+    }
+
+    .table thead th {
+        background-color: #f8f9fa;
+        font-weight: 600;
+        padding: 10px;
+        border: 1px solid #dee2e6;
+    }
+
+    .table tbody td {
+        padding: 8px 10px;
+        vertical-align: middle;
+    }
+
+    .total-section {
+        background-color: #f8f9fa;
+        padding: 15px 20px;
+        margin-top: 20px;
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .total-label {
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .total-value {
+        background-color: #e9ecef;
+        padding: 8px 20px;
+        min-width: 200px;
+        text-align: right;
+        border: 1px solid #dee2e6;
+    }
+
+    /* Input with dual icons (calendar + search) */
+    .input-with-dual-icons {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    /* Input with single icon */
+    .input-with-icon {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .icon-btn {
+        width: 32px;
+        height: 32px;
+        border: 1px solid #ced4da;
+        background: #e9ecef;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        border-radius: 4px;
+        color: #6c757d;
+        flex-shrink: 0;
+    }
+
+    .icon-btn:hover {
+        background: #dee2e6;
+    }
+
+    /* Flatpickr customization */
+    .flatpickr-calendar {
+        font-size: 13px;
+    }
+
+    .flatpickr-day.today {
+        border-color: #5a6268;
+    }
+
+    .flatpickr-day.selected {
+        background: #5a6268;
+        border-color: #5a6268;
+    }
+
+    .input-with-calendar {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .calendar-inside {
+        position: absolute;
+        right: 44px; /* space for search icon */
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6c757d;
+        cursor: pointer;
+        font-size: 14px;
+    }
+
+    /* Extra padding so text doesn't overlap icon */
+    #date {
+        padding-right: 70px;
+    }
+</style>
+
+<div class="container-fluid">
+    <!-- Header Section - Matches the gray header in image -->
+    <div class="page-header">
+        <h5>Stock Damage</h5>
+        <div class="header-icons">
+            <i class="fas fa-edit"></i>
+            <i class="fas fa-minus"></i>
+        </div>
+    </div>
+
+    <!-- Form Section -->
+    <div class="form-section">
+        <div class="row g-3">
+
+            <!-- LEFT COLUMN -->
+            <div class="col-md-6">
+                <div class="row g-3">
+                    <!-- Date with Calendar and Search icons -->
+                    <div class="col-md-12">
+                        <label class="form-label">Date</label>
+                        <div class="input-with-calendar">
+                            <input type="text"
+                                   id="date"
+                                   class="form-control"
+                                   autocomplete="off"
+                                   readonly />
+
+                            <!-- ✅ Calendar icon INSIDE field -->
+                            <span class="calendar-inside" id="calendarIcon">
+                                <i class="fas fa-calendar"></i>
+                            </span>
+
+                            <!-- 🔍 Search icon OUTSIDE field -->
+                            <div class="icon-btn">
+                                <i class="fas fa-search"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Voucher No -->
+                    <div class="col-md-12">
+                        <label class="form-label">Voucher No</label>
+                        <div class="input-with-icon">
+                            <input type="text"
+                                   id="voucherNo"
+                                   class="form-control"
+                                   placeholder="Auto generated Voucher Number"
+                                   readonly />
+
+                            <!-- Search icon -->
+                            <div class="icon-btn">
+                                <i class="fas fa-search"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Warehouse Name -->
+                    <div class="col-md-12">
+                        <label class="form-label">Warehouse Name</label>
+                        <select id="godownId" class="form-select"></select>
+                    </div>
+
+                    <!-- Item Name -->
+                    <div class="col-md-12">
+                        <label class="form-label">Item Name</label>
+                        <select id="subItemCode" class="form-select"></select>
+                    </div>
+
+                    <!-- Item Code -->
+                    <div class="col-md-12">
+                        <label class="form-label">Item Code</label>
+                        <input type="text" id="itemCode" class="form-control" readonly />
+                    </div>
+
+                    <!-- Batch No -->
+                    <div class="col-md-12">
+                        <label class="form-label">Batch No</label>
+                        <div class="d-flex gap-2">
+                            <select id="batchNo" class="form-select" style="flex: 1;">
+                                <option>Stock</option>
+                            </select>
+                            <input type="text" id="batchStock" class="form-control" readonly style="max-width: 120px;" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN -->
+            <div class="col-md-6">
+                <div class="row g-3">
+                    <!-- Currency -->
+                    <div class="col-md-12">
+                        <label class="form-label">Currency</label>
+                        <select id="currencyId" class="form-select"></select>
+                    </div>
+
+                    <!-- Quantity -->
+                    <div class="col-md-12">
+                        <label class="form-label">Quantity</label>
+                        <input type="number" id="quantity" class="form-control" />
+                    </div>
+
+                    <!-- Amount in -->
+                    <div class="col-md-12">
+                        <label class="form-label">Amount in</label>
+                        <input type="number" id="amountIn" class="form-control" />
+                    </div>
+
+                    <!-- Unit and Stock in same row -->
+                    <div class="col-md-6">
+                        <label class="form-label">Unit</label>
+                        <input type="text" id="unit" class="form-control" readonly />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Stock</label>
+                        <input type="text" id="stockQty" class="form-control" readonly />
+                    </div>
+
+                    <!-- Rate -->
+                    <div class="col-md-12">
+                        <label class="form-label">Rate</label>
+                        <input type="number" id="rate" class="form-control" />
+                    </div>
+
+                    <!-- Exchange Rate and Total Amount in same row -->
+                    <div class="col-md-6">
+                        <label class="form-label">Exchange Rate(in BDT)</label>
+                        <input type="number" id="exchangeRate" class="form-control" value="0.00" readonly />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Total Amount</label>
+                        <input type="number" id="totalAmount" class="form-control" value="0.00" readonly />
+                    </div>
+
+                    <!-- Dr A/C Head -->
+                    <div class="col-md-12">
+                        <label class="form-label">Dr A/C Head</label>
+                        <select id="drAcHead" class="form-select">
+                            <option selected>Stock Damage</option>
+                        </select>
+                    </div>
+
+                    <!-- Employee Name -->
+                    <div class="col-md-12">
+                        <label class="form-label">Employee Name</label>
+                        <select id="employeeId" class="form-select"></select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Comments (full width) -->
+            <div class="col-md-12">
+                <label class="form-label">Comments</label>
+                <textarea id="comments" class="form-control" rows="3"></textarea>
+            </div>
+
+            <!-- Add Button -->
+            <div class="col-md-12">
+                <button id="btnAdd" class="btn btn-add">
+                    <i class="fas fa-plus"></i> Add
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Table Section - Matches the table in image -->
+    <div class="table-section">
+        <table class="table table-bordered">
+            <thead>
+            <tr>
+                <th>SL#</th>
+                <th>Warehouse Name</th>
+                <th>Item Name</th>
+                <th>Item Code</th>
+                <th>Batch No</th>
+                <th>Currency</th>
+                <th>Quantity</th>
+                <th>Rate</th>
+                <th>Amount (in BDT)</th>
+                <th>Exchange Rate (in BDT)</th>
+                <th>Total Amount</th>
+                <th>Edit</th>
+                <th>Delete</th>
+            </tr>
+            </thead>
+            <tbody id="tempTable">
+            <tr>
+                <td colspan="13" class="text-center">No matching records found</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Total Section -->
+    <div class="total-section">
+        <span class="total-label">Total Amount</span>
+        <div class="total-value" id="grandTotal">0.00</div>
+    </div>
+
+    <!-- Save Button -->
+    <div class="text-left mt-3 mb-4">
+        <button id="btnSave" class="btn btn-save">
+            <i class="fas fa-save"></i> Save
+        </button>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+<!-- Flatpickr JS - Modern Date Picker -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<script>
+    $(document).ready(function () {
+
+        // ✅ Initialize Flatpickr with dd/mm/yyyy format
+        const datePicker = flatpickr("#date", {
+            dateFormat: "d/m/Y",  // Day/Month/Year format
+            defaultDate: "today",  // Auto-select today's date
+            allowInput: false,     // Prevent manual typing
+            clickOpens: false      // Only open via calendar icon
+        });
+
+        // 🔹 Open calendar when calendar icon is clicked
+        $('#calendarIcon').on('click', function () {
+            datePicker.open();
+        });
+    });
+</script>
+
+<script src="~/js/stock-damage.js"></script>
