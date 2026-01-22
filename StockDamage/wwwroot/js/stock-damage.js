@@ -5,7 +5,24 @@ $(document).ready(function () {
     loadItems();
     loadCurrencies();
     loadEmployees();
+
+    $("#amountIn").on("input", function () {
+        calculateTotalAmount();
+    });
+
+    $("#exchangeRate").on("change", function () {
+        calculateTotalAmount();
+    });
 });
+
+function calculateTotalAmount() {
+    let amountIn = parseFloat($("#amountIn").val()) || 0;
+    let exchangeRate = parseFloat($("#exchangeRate").val()) || 0;
+
+    let totalAmount = amountIn * exchangeRate;
+    
+    $("#totalAmount").val(totalAmount.toFixed(2));
+}
 
 function loadGodowns() {
     $.get("/api/stock-damage/godowns", function (res) {
@@ -53,6 +70,8 @@ function loadCurrencies() {
 
 $("#currencyId").change(function () {
     $("#exchangeRate").val($(this).find(":selected").data("rate"));
+
+    calculateTotalAmount();
 });
 
 function loadEmployees() {
@@ -70,30 +89,46 @@ $("#btnAdd").click(function () {
 
     let item = {
         godownId: $("#godownId").val(),
+        godownName: $("#godownId option:selected").text(),
         subItemCode: $("#subItemCode").val(),
+        subItemName: $("#subItemCode option:selected").text(),
+        itemCode: $("#itemCode").val(),
         batchNo: $("#batchNo").val(),
         currencyId: $("#currencyId").val(),
+        currencyName: $("#currencyId option:selected").text(),
         exchangeRate: $("#exchangeRate").val(),
         quantity: $("#quantity").val(),
         rate: $("#rate").val(),
         amountIn: $("#amountIn").val(),
+        totalAmount: $("#totalAmount").val(),
         employeeId: $("#employeeId").val(),
+        employeeName: $("#employeeId option:selected").text(),
         comments: $("#comments").val()
     };
 
     tempData.push(item);
 
+    let rowIndex = tempData.length;
+
     $("#tempTable").append(`
             <tr>
-                <td>${item.subItemCode}</td>
-                <td>${item.quantity}</td>
-                <td>${item.rate}</td>
-                <td>${item.amountIn}</td>
-                <td>${$("#employeeId option:selected").text()}</td>
-                <td><button class="btn btn-sm btn-danger" onclick="removeRow(this)">X</button></td>
+                <td>${rowIndex}</td>
+            <td>${item.godownName}</td>
+            <td>${item.subItemName}</td>
+            <td>${item.itemCode}</td>
+            <td>${item.batchNo}</td>
+            <td>${item.currencyName}</td>
+            <td>${item.quantity}</td>
+            <td>${item.rate}</td>
+            <td>${item.amountIn}</td>
+            <td>${item.exchangeRate}</td>
+            <td>${item.totalAmount}</td>
+            <td><button class="btn btn-sm btn-warning" onclick="editRow(this)"><i class="fas fa-edit"></i></button></td>
+            <td><button class="btn btn-sm btn-danger" onclick="removeRow(this)"><i class="fas fa-trash"></i></button></td>
             </tr>
         `);
 
+    updateGrandTotal();
     clearEntry();
 });
 
@@ -101,6 +136,43 @@ function removeRow(btn) {
     let index = $(btn).closest("tr").index();
     tempData.splice(index, 1);
     $(btn).closest("tr").remove();
+
+    updateSerialNumbers();
+    updateGrandTotal();
+}
+
+function updateSerialNumbers() {
+    $("#tempTable tr").each(function (index) {
+        $(this).find("td:first").text(index + 1);
+    });
+}
+
+function updateGrandTotal() {
+    let total = 0;
+    tempData.forEach(item => {
+        total += parseFloat(item.totalAmount || 0);
+    });
+    $("#grandTotal").text(total.toFixed(2));
+}
+
+function editRow(btn) {
+    let index = $(btn).closest("tr").index();
+    let item = tempData[index];
+
+    $("#godownId").val(item.godownId);
+    $("#subItemCode").val(item.subItemCode);
+    $("#itemCode").val(item.itemCode);
+    $("#batchNo").val(item.batchNo);
+    $("#currencyId").val(item.currencyId);
+    $("#exchangeRate").val(item.exchangeRate);
+    $("#quantity").val(item.quantity);
+    $("#rate").val(item.rate);
+    $("#amountIn").val(item.amountIn);
+    $("#totalAmount").val(item.totalAmount);
+    $("#employeeId").val(item.employeeId);
+    $("#comments").val(item.comments);
+
+    removeRow(btn);
 }
 
 $("#btnSave").click(function () {
@@ -118,6 +190,7 @@ $("#btnSave").click(function () {
             alert("Saved successfully");
             tempData = [];
             $("#tempTable").empty();
+            $("#grandTotal").text("0.00");
         }
     });
 });
@@ -127,9 +200,11 @@ function clearEntry() {
     $("#itemCode").val("");
     $("#unit").val("");
     $("#stockQty").val("");
+    $("#batchNo").val("NA");
     $("#quantity").val("");
     $("#rate").val("");
     $("#amountIn").val("");
+    $("#totalAmount").val("0.00");
     $("#comments").val("");
 }
 

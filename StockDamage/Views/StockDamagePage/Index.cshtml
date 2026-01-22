@@ -1,9 +1,9 @@
 @{
-ViewData["Title"] = "Stock Damage";
+    ViewData["Title"] = "Stock Damage";
 }
 
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
 <style>
@@ -108,13 +108,7 @@ ViewData["Title"] = "Stock Damage";
         text-align: right;
         border: 1px solid #dee2e6;
     }
-    
-    .input-with-dual-icons {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-    
+
     .input-with-icon {
         display: flex;
         align-items: center;
@@ -130,7 +124,6 @@ ViewData["Title"] = "Stock Damage";
         align-items: center;
         justify-content: center;
         cursor: pointer;
-        border-radius: 4px;
         color: #6c757d;
         flex-shrink: 0;
         border-radius: 0;
@@ -149,14 +142,14 @@ ViewData["Title"] = "Stock Damage";
 
     .calendar-inside {
         position: absolute;
-        right: 44px; /* space for search icon */
+        right: 44px; 
         top: 50%;
         transform: translateY(-50%);
         color: #6c757d;
         cursor: pointer;
         font-size: 14px;
     }
-    
+
     #date {
         padding-right: 70px;
     }
@@ -164,7 +157,7 @@ ViewData["Title"] = "Stock Damage";
 
     .form-row {
         display: grid;
-        grid-template-columns: 180px 1fr; /* ✅ SAME LABEL WIDTH EVERYWHERE */
+        grid-template-columns: 180px 1fr; 
         column-gap: 14px;
         align-items: center;
         margin-bottom: 10px;
@@ -175,25 +168,6 @@ ViewData["Title"] = "Stock Damage";
         text-align: left;
         margin: 0;
         white-space: nowrap;
-    }
-
-    /* Inline controls (Quantity + Rate, Unit + Stock etc.) */
-    .inline-fields {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
-    }
-
-    .inline-3 {
-        display: grid;
-        grid-template-columns: 1fr 80px 1fr;
-        gap: 10px;
-    }
-
-    /* Icons */
-    .input-icon {
-        display: flex;
-        gap: 6px;
     }
 
     .icon-btn {
@@ -214,7 +188,7 @@ ViewData["Title"] = "Stock Damage";
 
     .form-row-compact {
         display: grid;
-        grid-template-columns: 70px 1fr; /* ⬅ smaller label width */
+        grid-template-columns: 70px 1fr;
         column-gap: 8px;
         align-items: center;
         margin-bottom: 10px;
@@ -222,7 +196,7 @@ ViewData["Title"] = "Stock Damage";
 
     .form-right-row-compact {
         display: grid;
-        grid-template-columns: 100px 1fr; 
+        grid-template-columns: 100px 1fr;
         column-gap: 12px;
         align-items: center;
         margin-bottom: 10px;
@@ -236,7 +210,7 @@ ViewData["Title"] = "Stock Damage";
 </style>
 
 <div class="container-fluid">
-    <!-- Header Section - Matches the gray header in image -->
+    <!-- Header Section -->
     <div class="page-header">
         <h5>Stock Damage</h5>
         <div class="header-icons">
@@ -252,26 +226,24 @@ ViewData["Title"] = "Stock Damage";
             <!-- LEFT COLUMN -->
             <div class="col-md-7">
                 <div class="row g-1">
-                    <!-- Date with Calendar and Search icons -->
+                    <!-- Date -->
                     <div class="col-md-8">
                         <div class="form-row">
-                        <label class="form-label">Date</label>
-                        <div class="input-with-calendar">
-                            <input type="text"
-                                   id="date"
-                                   class="form-control"
-                                   autocomplete="off"
-                                   readonly/>
-
-                            <!-- ✅ Calendar icon INSIDE field -->
-                            <span class="calendar-inside" id="calendarIcon">
+                            <label class="form-label">Date</label>
+                            <div class="input-with-calendar">
+                                <input type="text"
+                                       id="date"
+                                       class="form-control"
+                                       autocomplete="off"
+                                       readonly/>
+                                
+                                <span class="calendar-inside" id="calendarIcon">
                                 <i class="fas fa-calendar"></i>
                             </span>
-
-                            <!-- 🔍 Search icon OUTSIDE field -->
-                            <div class="icon-btn">
-                                <i class="fas fa-search"></i>
-                            </div>
+                                
+                                <div class="icon-btn">
+                                    <i class="fas fa-search"></i>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -279,64 +251,64 @@ ViewData["Title"] = "Stock Damage";
                     <!-- Voucher No -->
                     <div class="col-md-8">
                         <div class="form-row">
-                        <label class="form-label">Voucher No</label>
-                        <div class="input-with-icon">
-                            <input type="text"
-                                   id="voucherNo"
-                                   class="form-control"
-                                   placeholder="Auto generated Voucher Number"
-                                   readonly/>
-
-                            <!-- Search icon -->
-                            <div class="icon-btn">
-                                <i class="fas fa-search"></i>
+                            <label class="form-label">Voucher No</label>
+                            <div class="input-with-icon">
+                                <input type="text"
+                                       id="voucherNo"
+                                       class="form-control"
+                                       placeholder="Auto generated Voucher Number"
+                                       readonly/>
+                                
+                                <div class="icon-btn">
+                                    <i class="fas fa-search"></i>
+                                </div>
                             </div>
-                        </div>
                         </div>
                     </div>
 
                     <!-- Warehouse Name -->
                     <div class="col-md-12">
                         <div class="form-row">
-                        <label class="form-label">Warehouse Name</label>
-                        <select id="godownId" class="form-select"></select>
+                            <label class="form-label">Warehouse Name</label>
+                            <select id="godownId" class="form-select"></select>
                         </div>
                     </div>
 
                     <!-- Item Name -->
                     <div class="col-md-12">
                         <div class="form-row">
-                        <label class="form-label">Item Name</label>
-                        <select id="subItemCode" class="form-select"></select>
+                            <label class="form-label">Item Name</label>
+                            <select id="subItemCode" class="form-select"></select>
                         </div>
                     </div>
-                    
+
+                    <!-- Item code, Unit and Stock -->
                     <div class="col-md-12">
                         <div class="row gx-3">
                             <div class="col-md-6">
                                 <div class="form-row">
                                     <label class="form-label">Item Code</label>
-                                    <input type="text" id="itemCode" class="form-control" readonly />
+                                    <input type="text" id="itemCode" class="form-control" readonly/>
                                 </div>
                             </div>
 
                             <div class="col-md-3">
                                 <div class="form-row-compact">
                                     <label class="form-label">Unit</label>
-                                    <input type="text" id="unit" class="form-control" readonly />
+                                    <input type="text" id="unit" class="form-control" readonly/>
                                 </div>
                             </div>
 
                             <div class="col-md-3">
                                 <div class="form-row-compact">
                                     <label class="form-label">Stock</label>
-                                    <input type="text" id="stockQty" class="form-control" readonly />
+                                    <input type="text" id="stockQty" class="form-control" readonly/>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Batch No -->
+                    <!-- Batch No and Stock -->
                     <div class="col-md-8">
                         <div class="form-row">
                             <label class="form-label">Batch No</label>
@@ -344,11 +316,10 @@ ViewData["Title"] = "Stock Damage";
                                 <select id="batchNo" class="form-select" style="flex: 1;">
                                     <option>NA</option>
                                 </select>
-                                @* <input type="text" id="batchStock" class="form-control" readonly style="max-width: 120px;"/> *@
                             </div>
                         </div>
                     </div>
-                    
+
                     <div class="col-md-4">
                         <div class="form-row-compact">
                             <label class="form-label">Stock</label>
@@ -368,7 +339,8 @@ ViewData["Title"] = "Stock Damage";
                             <select id="currencyId" class="form-select"></select>
                         </div>
                     </div>
-                    
+
+                    <!-- Quantity and Rate -->
                     <div class="col-md-12">
                         <div class="row gx-3">
                             <div class="col-md-6">
@@ -377,7 +349,7 @@ ViewData["Title"] = "Stock Damage";
                                     <input type="number" id="quantity" class="form-control"/>
                                 </div>
                             </div>
-                            
+
                             <div class="col-md-6">
                                 <div class="form-right-row-compact">
                                     <label class="form-label">Rate</label>
@@ -390,12 +362,12 @@ ViewData["Title"] = "Stock Damage";
                     <!-- Amount in -->
                     <div class="col-md-12">
                         <div class="form-row">
-                        <label class="form-label">Amount in</label>
-                        <input type="number" id="amountIn" class="form-control"/>
+                            <label class="form-label">Amount in</label>
+                            <input type="number" id="amountIn" class="form-control"/>
                         </div>
                     </div>
-                    
 
+                    <!-- Exchange rate and Total amount -->
                     <div class="col-md-12">
                         <div class="row gx-3">
                             <div class="col-md-6">
@@ -404,7 +376,7 @@ ViewData["Title"] = "Stock Damage";
                                     <input type="number" id="exchangeRate" class="form-control" value="0.00" readonly/>
                                 </div>
                             </div>
-                            
+
                             <div class="col-md-6">
                                 <div class="form-right-row-compact">
                                     <label class="form-label">Total Amount</label>
@@ -417,10 +389,10 @@ ViewData["Title"] = "Stock Damage";
                     <!-- Dr A/C Head -->
                     <div class="col-md-12">
                         <div class="form-row">
-                        <label class="form-label">Dr A/C Head</label>
-                        <select id="drAcHead" class="form-select">
-                            <option selected>Stock Damage</option>
-                        </select>
+                            <label class="form-label">Dr A/C Head</label>
+                            <select id="drAcHead" class="form-select">
+                                <option selected>Stock Damage</option>
+                            </select>
                         </div>
                     </div>
 
@@ -431,7 +403,7 @@ ViewData["Title"] = "Stock Damage";
                             <select id="employeeId" class="form-select"></select>
                         </div>
                     </div>
-                    
+
                     <!-- Comments -->
                     <div class="col-md-12">
                         <div class="form-row">
@@ -439,7 +411,7 @@ ViewData["Title"] = "Stock Damage";
                             <textarea id="comments" class="form-control" rows="3"></textarea>
                         </div>
                     </div>
-                    
+
                 </div>
             </div>
 
@@ -453,7 +425,7 @@ ViewData["Title"] = "Stock Damage";
         </div>
     </div>
 
-    <!-- Table Section - Matches the table in image -->
+    <!-- Table Section -->
     <div class="table-section">
         <table class="table table-bordered">
             <thead>
@@ -480,21 +452,21 @@ ViewData["Title"] = "Stock Damage";
             </tbody>
         </table>
     </div>
-    
-    
+
+
     <!-- Total Section -->
     <div class="total-section">
         <span class="total-label">Total Amount</span>
         <div class="total-value" id="grandTotal">0.00</div>
     </div>
-    
+
     <!-- Save Button -->
     <div class="text-left mt-3 mb-4">
         <button id="btnSave" class="btn btn-save">
             <i class="fas fa-save"></i> Save
         </button>
     </div>
-    
+
 </div>
 
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
@@ -503,12 +475,12 @@ ViewData["Title"] = "Stock Damage";
 
 <script>
     $(document).ready(function () {
-        
+
         const datePicker = flatpickr("#date", {
-            dateFormat: "d/m/Y", 
-            defaultDate: "today", 
-            allowInput: false,    
-            clickOpens: false   
+            dateFormat: "d/m/Y",
+            defaultDate: "today",
+            allowInput: false,
+            clickOpens: false
         });
 
         $('#calendarIcon').on('click', function () {
