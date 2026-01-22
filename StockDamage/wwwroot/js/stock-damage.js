@@ -13,7 +13,38 @@ $(document).ready(function () {
     $("#exchangeRate").on("change", function () {
         calculateTotalAmount();
     });
+
+    $("#godownId, #subItemCode, #currencyId, #employeeId").on("change", function() {
+        $(this).removeClass("is-invalid");
+        $(this).next(".invalid-feedback").remove();
+    });
+
+    $("#quantity").on("input", function() {
+        validateNumberField($(this), "quantity");
+    });
+
+    $("#rate").on("input", function() {
+        validateNumberField($(this), "rate");
+    });
+
+    $("#amountIn").on("input", function() {
+        validateNumberField($(this), "amount");
+    });
 });
+
+function validateNumberField($field, fieldName) {
+    let value = parseFloat($field.val());
+
+    $field.removeClass("is-invalid");
+    $field.next(".invalid-feedback").remove();
+
+    if ($field.val() !== "") {
+        if (isNaN(value) || value <= 0) {
+            $field.addClass("is-invalid");
+            $field.after(`<div class="invalid-feedback">Please enter a positive ${fieldName}</div>`);
+        }
+    }
+}
 
 function calculateTotalAmount() {
     let amountIn = parseFloat($("#amountIn").val()) || 0;
@@ -85,8 +116,67 @@ function loadEmployees() {
     });
 }
 
+
+function validateFields() {
+    let isValid = true;
+
+    $(".is-invalid").removeClass("is-invalid");
+    $(".invalid-feedback").remove();
+
+    if (!$("#godownId").val()) {
+        $("#godownId").addClass("is-invalid");
+        $("#godownId").parent().append('<div class="invalid-feedback">Please select a warehouse</div>');
+        isValid = false;
+    }
+
+    if (!$("#subItemCode").val()) {
+        $("#subItemCode").addClass("is-invalid");
+        $("#subItemCode").parent().append('<div class="invalid-feedback">Please select an item</div>');
+        isValid = false;
+    }
+
+    if (!$("#currencyId").val()) {
+        $("#currencyId").addClass("is-invalid");
+        $("#currencyId").parent().append('<div class="invalid-feedback">Please select a currency</div>');
+        isValid = false;
+    }
+    
+    if (!$("#employeeId").val()) {
+        $("#employeeId").addClass("is-invalid");
+        $("#employeeId").parent().append('<div class="invalid-feedback">Please select an employee</div>');
+        isValid = false;
+    }
+
+    let quantity = parseFloat($("#quantity").val());
+    if (!$("#quantity").val() || isNaN(quantity) || quantity <= 0) {
+        $("#quantity").addClass("is-invalid");
+        $("#quantity").after('<div class="invalid-feedback">Please enter a positive quantity</div>');
+        isValid = false;
+    }
+
+    let rate = parseFloat($("#rate").val());
+    if (!$("#rate").val() || isNaN(rate) || rate <= 0) {
+        $("#rate").addClass("is-invalid");
+        $("#rate").after('<div class="invalid-feedback">Please enter a positive rate</div>');
+        isValid = false;
+    }
+    
+    let amountIn = parseFloat($("#amountIn").val());
+    if (!$("#amountIn").val() || isNaN(amountIn) || amountIn <= 0) {
+        $("#amountIn").addClass("is-invalid");
+        $("#amountIn").after('<div class="invalid-feedback">Please enter a positive amount</div>');
+        isValid = false;
+    }
+    
+    return isValid;
+}
+
 $("#btnAdd").click(function () {
 
+    if (!validateFields()) {
+        return;
+    }
+    
     let item = {
         godownId: $("#godownId").val(),
         godownName: $("#godownId option:selected").text(),
