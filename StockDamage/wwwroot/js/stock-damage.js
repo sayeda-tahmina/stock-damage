@@ -200,13 +200,21 @@ $("#btnSave").click(function () {
         return;
     }
 
+    $("#loaderOverlay").addClass("active");
+    
+    $("#btnSave").prop("disabled", true);
+
     $.ajax({
         url: "/api/stock-damage/save",
         method: "POST",
         contentType: "application/json",
         data: JSON.stringify(tempData),
         success: function () {
-            alert("Saved successfully");
+            $("#loaderOverlay").removeClass("active");
+
+            setTimeout(function() {
+                alert("Saved successfully");
+            }, 100);
             tempData = [];
             $("#tempTable").html(`
                 <tr>
@@ -214,6 +222,17 @@ $("#btnSave").click(function () {
                 </tr>
             `);
             $("#grandTotal").text("0.00");
+
+            $("#btnSave").prop("disabled", false);
+        },
+        error: function(xhr, status, error) {
+            $("#loaderOverlay").removeClass("active");
+
+            setTimeout(function() {
+                alert("Error saving data: " + error);
+            }, 100);
+            
+            $("#btnSave").prop("disabled", false);
         }
     });
 });
