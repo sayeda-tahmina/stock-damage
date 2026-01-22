@@ -107,7 +107,11 @@ $("#btnAdd").click(function () {
     };
 
     tempData.push(item);
-
+    
+    if (tempData.length === 1) {
+        $("#tempTable").empty();
+    }
+    
     let rowIndex = tempData.length;
 
     $("#tempTable").append(`
@@ -137,13 +141,24 @@ function removeRow(btn) {
     tempData.splice(index, 1);
     $(btn).closest("tr").remove();
 
-    updateSerialNumbers();
+    if (tempData.length === 0) {
+        $("#tempTable").html(`
+            <tr>
+                <td colspan="13" class="text-center">No matching records found</td>
+            </tr>
+        `);
+    } else {
+        updateSerialNumbers();
+    }
+    
     updateGrandTotal();
 }
 
 function updateSerialNumbers() {
     $("#tempTable tr").each(function (index) {
-        $(this).find("td:first").text(index + 1);
+        if ($(this).find("td").length > 1) {
+            $(this).find("td:first").text(index + 1);
+        }
     });
 }
 
@@ -189,7 +204,11 @@ $("#btnSave").click(function () {
         success: function () {
             alert("Saved successfully");
             tempData = [];
-            $("#tempTable").empty();
+            $("#tempTable").html(`
+                <tr>
+                    <td colspan="13" class="text-center">No matching records found</td>
+                </tr>
+            `);
             $("#grandTotal").text("0.00");
         }
     });
