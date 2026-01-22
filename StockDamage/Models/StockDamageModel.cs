@@ -4,6 +4,8 @@ public class StockDamageModel
 {
     public int GodownId { get; set; }
     public string SubItemCode { get; set; }
+    public string Unit { get; set; }
+    public decimal StockQty { get; set; }
     public string BatchNo { get; set; } = "NA";
     public int CurrencyId { get; set; }
     public decimal ExchangeRate { get; set; }

@@ -133,6 +133,8 @@ public class StockDamageRepository : IStockDamageRepository
 
         cmd.Parameters.AddWithValue("@GodownId", model.GodownId);
         cmd.Parameters.AddWithValue("@SubItemCode", model.SubItemCode);
+        cmd.Parameters.AddWithValue("@StockQty", model.StockQty);
+        cmd.Parameters.AddWithValue("@Unit", model.Unit);
         cmd.Parameters.AddWithValue("@BatchNo", model.BatchNo);
         cmd.Parameters.AddWithValue("@CurrencyId", model.CurrencyId);
         cmd.Parameters.AddWithValue("@ExchangeRate", model.ExchangeRate);

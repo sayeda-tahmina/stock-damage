@@ -93,6 +93,8 @@ $("#btnAdd").click(function () {
         subItemCode: $("#subItemCode").val(),
         subItemName: $("#subItemCode option:selected").text(),
         itemCode: $("#itemCode").val(),
+        unit: $("#unit").val(),
+        stockQty: $("#stockQty").val(),
         batchNo: $("#batchNo").val(),
         currencyId: $("#currencyId").val(),
         currencyName: $("#currencyId option:selected").text(),
@@ -175,10 +177,12 @@ function editRow(btn) {
     let item = tempData[index];
 
     $("#godownId").val(item.godownId);
-    $("#subItemCode").val(item.subItemCode);
+    $("#subItemCode").val(item.subItemCode).trigger('change');
     $("#itemCode").val(item.itemCode);
+    $("#unit").val(item.unit);
+    $("#stockQty").val(item.stockQty); 
     $("#batchNo").val(item.batchNo);
-    $("#currencyId").val(item.currencyId);
+    $("#currencyId").val(item.currencyId).trigger('change');
     $("#exchangeRate").val(item.exchangeRate);
     $("#quantity").val(item.quantity);
     $("#rate").val(item.rate);
