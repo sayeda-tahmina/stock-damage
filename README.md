@@ -2,7 +2,7 @@
 
 A comprehensive ASP.NET Core MVC application for managing and tracking damaged stock inventory with multi-currency support, employee tracking, and real-time calculations.
 
-## 📋 Table of Contents
+## Table of Contents
 
 - [Features](#features)
 - [Technology Stack](#technology-stack)
@@ -19,7 +19,7 @@ A comprehensive ASP.NET Core MVC application for managing and tracking damaged s
 - [Contributing](#contributing)
 - [License](#license)
 
-## ✨ Features
+## Features
 
 ### Core Functionality
 - **Stock Damage Entry**: Record and track damaged inventory items
@@ -44,7 +44,7 @@ A comprehensive ASP.NET Core MVC application for managing and tracking damaged s
 - **Minimal Server Calls**: Only 2 API endpoints (resources + save)
 - **Fast UI Response**: Instant stock lookup from cached data
 
-## 🛠 Technology Stack
+## Technology Stack
 
 ### Backend
 - **Framework**: ASP.NET Core 6.0+
@@ -66,7 +66,7 @@ A comprehensive ASP.NET Core MVC application for managing and tracking damaged s
 - Service Layer Pattern
 - RESTful API Design
 
-## 🏗 Architecture
+## Architecture
 
 ```
 ┌─────────────────────────────────────────────┐
@@ -100,14 +100,14 @@ A comprehensive ASP.NET Core MVC application for managing and tracking damaged s
 └─────────────────────────────────────────────┘
 ```
 
-## 📦 Prerequisites
+## Prerequisites
 
 - .NET SDK 6.0 or higher
 - SQL Server 2016 or higher
 - Visual Studio 2022 / VS Code / Rider
 - Node.js (for npm packages - optional)
 
-## 🚀 Installation
+## Installation
 
 ### 1. Clone the Repository
 
@@ -146,29 +146,35 @@ dotnet build
 dotnet run
 ```
 
-The application will be available at `https://localhost:5001` or `http://localhost:5000`
+## Database Setup
 
-## 🗄 Database Setup
+### Database Creation
+```sql
+CREATE DATABASE InventoryDB;
+GO
+USE InventoryDB;
+GO
+```
 
 ### Required Tables
 
 #### 1. Godown Table
 ```sql
 CREATE TABLE Godown (
-    AutoSlNo INT PRIMARY KEY IDENTITY(1,1),
+    AutoSlNo INT IDENTITY(1,1) PRIMARY KEY,
     GodownNo NVARCHAR(50) NOT NULL,
-    GodownName NVARCHAR(200) NOT NULL
+    GodownName NVARCHAR(150) NOT NULL
 );
 ```
 
 #### 2. SubItemCode Table
 ```sql
 CREATE TABLE SubItemCode (
-    AutoSlNo INT PRIMARY KEY IDENTITY(1,1),
-    SubItemCode NVARCHAR(50) NOT NULL,
+    AutoSlNo INT IDENTITY(1,1) PRIMARY KEY,
+    SubItemCode NVARCHAR(50) NOT NULL UNIQUE,
     SubItemName NVARCHAR(200) NOT NULL,
-    Unit NVARCHAR(20) NOT NULL,
-    Weight DECIMAL(18,2) NULL,
+    Unit NVARCHAR(50) NOT NULL,
+    Weight DECIMAL(10,2) NULL,
     IsActive BIT DEFAULT 1
 );
 ```
@@ -176,15 +182,17 @@ CREATE TABLE SubItemCode (
 #### 3. Stock Table
 ```sql
 CREATE TABLE Stock (
-    SubItemCode NVARCHAR(50) PRIMARY KEY,
-    StockQty DECIMAL(18,2) NOT NULL DEFAULT 0
+    StockId INT IDENTITY(1,1) PRIMARY KEY,
+    SubItemCode NVARCHAR(50) NOT NULL,
+    StockQty DECIMAL(18,2) NOT NULL,
+    FOREIGN KEY (SubItemCode) REFERENCES SubItemCode(SubItemCode)
 );
 ```
 
 #### 4. Currency Table
 ```sql
 CREATE TABLE Currency (
-    CurrencyId INT PRIMARY KEY IDENTITY(1,1),
+    CurrencyId INT IDENTITY(1,1) PRIMARY KEY,
     CurrencyName NVARCHAR(50) NOT NULL,
     ConversionRate DECIMAL(18,6) NOT NULL
 );
@@ -193,9 +201,35 @@ CREATE TABLE Currency (
 #### 5. Employee Table
 ```sql
 CREATE TABLE Employee (
-    EmployeeId INT PRIMARY KEY IDENTITY(1,1),
-    EmployeeName NVARCHAR(200) NOT NULL,
+    EmployeeId INT IDENTITY(1,1) PRIMARY KEY,
+    EmployeeName NVARCHAR(150) NOT NULL,
+    Designation NVARCHAR(100) NULL,
     IsActive BIT DEFAULT 1
+);
+```
+
+#### 6. Stock Damage Table
+```sql
+CREATE TABLE StockDamage (
+    StockDamageId INT IDENTITY(1,1) PRIMARY KEY,
+    GodownId INT NOT NULL,
+    SubItemCode NVARCHAR(50) NOT NULL,
+    Unit NVARCHAR(50),
+    StockQty DECIMAL(18,2),
+    BatchNo NVARCHAR(50) DEFAULT 'NA',
+    CurrencyId INT NOT NULL,
+    ExchangeRate DECIMAL(18,6) NOT NULL,
+    Quantity DECIMAL(18,2) NOT NULL,
+    Rate DECIMAL(18,2) NOT NULL,
+    AmountIn DECIMAL(18,2) NOT NULL,
+    DrAccountHead NVARCHAR(150) DEFAULT 'Stock Damage',
+    EmployeeId INT NOT NULL,
+    Comments NVARCHAR(500),
+    CreatedDate DATETIME DEFAULT GETDATE(),
+    FOREIGN KEY (GodownId) REFERENCES Godown(AutoSlNo),
+    FOREIGN KEY (SubItemCode) REFERENCES SubItemCode(SubItemCode),
+    FOREIGN KEY (CurrencyId) REFERENCES Currency(CurrencyId),
+    FOREIGN KEY (EmployeeId) REFERENCES Employee(EmployeeId)
 );
 ```
 
@@ -205,8 +239,8 @@ CREATE TABLE Employee (
 CREATE PROCEDURE SP_StockDamage_Save
     @GodownId INT,
     @SubItemCode NVARCHAR(50),
+    @Unit VARCHAR(50),
     @StockQty DECIMAL(18,2),
-    @Unit NVARCHAR(20),
     @BatchNo NVARCHAR(50),
     @CurrencyId INT,
     @ExchangeRate DECIMAL(18,6),
@@ -214,59 +248,80 @@ CREATE PROCEDURE SP_StockDamage_Save
     @Rate DECIMAL(18,2),
     @AmountIn DECIMAL(18,2),
     @EmployeeId INT,
-    @Comments NVARCHAR(MAX)
+    @Comments NVARCHAR(500)
 AS
 BEGIN
-    -- Insert stock damage record
-    INSERT INTO StockDamage (
-        GodownId, SubItemCode, StockQty, Unit, BatchNo,
-        CurrencyId, ExchangeRate, Quantity, Rate, AmountIn,
-        EmployeeId, Comments, CreatedDate
+    SET NOCOUNT ON;
+    INSERT INTO StockDamage
+    (
+        GodownId,
+        SubItemCode,
+    Unit,
+        StockQty,
+        BatchNo,
+        CurrencyId,
+        ExchangeRate,
+        Quantity,
+        Rate,
+        AmountIn,
+        EmployeeId,
+        Comments
     )
-    VALUES (
-        @GodownId, @SubItemCode, @StockQty, @Unit, @BatchNo,
-        @CurrencyId, @ExchangeRate, @Quantity, @Rate, @AmountIn,
-        @EmployeeId, @Comments, GETDATE()
+    VALUES
+    (
+        @GodownId,
+        @SubItemCode,
+    @Unit,
+        @StockQty,
+        ISNULL(@BatchNo, 'NA'),
+        @CurrencyId,
+        @ExchangeRate,
+        @Quantity,
+        @Rate,
+        @AmountIn,
+        @EmployeeId,
+        @Comments
     );
-    
-    -- Update stock quantity (reduce by damaged quantity)
-    UPDATE Stock 
-    SET StockQty = StockQty - @Quantity 
-    WHERE SubItemCode = @SubItemCode;
-END
+END;
+GO
 ```
 
 ### Sample Data
 
 ```sql
 -- Insert sample godowns
-INSERT INTO Godown (GodownNo, GodownName) VALUES 
+INSERT INTO Godown (GodownNo, GodownName)
+VALUES 
 ('GD-01', 'Main Warehouse'),
 ('GD-02', 'Secondary Warehouse');
 
 -- Insert sample items
-INSERT INTO SubItemCode (SubItemCode, SubItemName, Unit, Weight, IsActive) VALUES 
-('ITM001', 'Steel Rod', 'KG', 10.50, 1),
-('ITM002', 'Iron Sheet', 'KG', 15.75, 1),
-('ITM003', 'Plastic Pipe', 'PCS', 2.00, 1);
+INSERT INTO SubItemCode (SubItemCode, SubItemName, Unit, Weight)
+VALUES
+('ITM001', 'Steel Rod', 'KG', 10.50),
+('ITM002', 'Iron Sheet', 'KG', 15.75),
+('ITM003', 'Plastic Pipe', 'PCS', 2.00);
 
 -- Insert stock data
-INSERT INTO Stock (SubItemCode, StockQty) VALUES 
+INSERT INTO Stock (SubItemCode, StockQty)
+VALUES
 ('ITM001', 500.00),
-('ITM002', 600.00),
-('ITM003', 300.00);
+('ITM002', 300.00),
+('ITM003', 1000.00);
 
 -- Insert currencies
-INSERT INTO Currency (CurrencyName, ConversionRate) VALUES 
-('BDT', 1.000000),
-('USD', 110.500000),
-('EUR', 118.750000);
+INSERT INTO Currency (CurrencyName, ConversionRate)
+VALUES 
+('BDT', 1),
+('USD', 110.50),
+('EUR', 118.75);
 
 -- Insert employees
-INSERT INTO Employee (EmployeeName, IsActive) VALUES 
-('Sayeda Tahmina', 1),
-('Samiha Jahan', 1),
-('Al-Amin Bhuiyan', 1);
+INSERT INTO Employee (EmployeeName, Designation, IsActive)
+VALUES
+('Sayeda Tahmina', 'Software Engineer', 1),
+('Samiha Jahan', 'Junior Software Engineer', 1),
+('Al-Amin Bhuiyan', 'Software Engineer', 1);
 ```
 
 ## ⚙ Configuration
@@ -382,7 +437,7 @@ public class DbHelper
 }
 ```
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 StockDamage/
@@ -414,7 +469,7 @@ StockDamage/
 └── appsettings.json                  # Configuration
 ```
 
-## 📖 Usage Guide
+## Usage Guide
 
 ### Adding a Stock Damage Entry
 
