@@ -26,7 +26,7 @@ A comprehensive ASP.NET Core MVC application for managing and tracking damaged s
 - **Multi-Warehouse Support**: Manage stock across multiple godown/warehouse locations
 - **Multi-Currency Support**: Handle transactions in different currencies with automatic conversion
 - **Real-time Calculations**: Automatic amount and exchange rate calculations
-- **Batch Tracking**: Track damaged items by batch numbers
+- **Voucher No**: Auto generated voucher no
 - **Employee Attribution**: Associate damage entries with specific employees
 - **Bulk Operations**: Add multiple damage entries before saving
 
@@ -112,7 +112,7 @@ A comprehensive ASP.NET Core MVC application for managing and tracking damaged s
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/yourusername/stock-damage-management.git
+git clone https://github.com/sayeda-tahmina/stock-damage.git
 cd stock-damage-management
 ```
 
@@ -212,6 +212,8 @@ CREATE TABLE Employee (
 ```sql
 CREATE TABLE StockDamage (
     StockDamageId INT IDENTITY(1,1) PRIMARY KEY,
+    VoucherNo INT NOT NULL,  
+    DamageDate DATE NOT NULL DEFAULT GETDATE(),
     GodownId INT NOT NULL,
     SubItemCode NVARCHAR(50) NOT NULL,
     Unit NVARCHAR(50),
@@ -222,6 +224,7 @@ CREATE TABLE StockDamage (
     Quantity DECIMAL(18,2) NOT NULL,
     Rate DECIMAL(18,2) NOT NULL,
     AmountIn DECIMAL(18,2) NOT NULL,
+    TotalAmount DECIMAL(18,2) NOT NULL,  
     DrAccountHead NVARCHAR(150) DEFAULT 'Stock Damage',
     EmployeeId INT NOT NULL,
     Comments NVARCHAR(500),
@@ -237,6 +240,8 @@ CREATE TABLE StockDamage (
 
 ```sql
 CREATE PROCEDURE SP_StockDamage_Save
+    @VoucherNo INT,  
+    @DamageDate DATE, 
     @GodownId INT,
     @SubItemCode NVARCHAR(50),
     @Unit VARCHAR(50),
@@ -247,41 +252,79 @@ CREATE PROCEDURE SP_StockDamage_Save
     @Quantity DECIMAL(18,2),
     @Rate DECIMAL(18,2),
     @AmountIn DECIMAL(18,2),
+    @TotalAmount DECIMAL(18,2), 
     @EmployeeId INT,
     @Comments NVARCHAR(500)
 AS
 BEGIN
     SET NOCOUNT ON;
-    INSERT INTO StockDamage
-    (
-        GodownId,
-        SubItemCode,
-    Unit,
-        StockQty,
-        BatchNo,
-        CurrencyId,
-        ExchangeRate,
-        Quantity,
-        Rate,
-        AmountIn,
-        EmployeeId,
-        Comments
-    )
-    VALUES
-    (
-        @GodownId,
-        @SubItemCode,
-    @Unit,
-        @StockQty,
-        ISNULL(@BatchNo, 'NA'),
-        @CurrencyId,
-        @ExchangeRate,
-        @Quantity,
-        @Rate,
-        @AmountIn,
-        @EmployeeId,
-        @Comments
-    );
+    
+    BEGIN TRY
+        BEGIN TRANSACTION;
+        
+        INSERT INTO StockDamage
+        (
+            VoucherNo, 
+            DamageDate,
+            GodownId,
+            SubItemCode,
+            Unit,
+            StockQty,
+            BatchNo,
+            CurrencyId,
+            ExchangeRate,
+            Quantity,
+            Rate,
+            AmountIn,
+            TotalAmount,
+            EmployeeId,
+            Comments
+        )
+        VALUES
+        (
+            @VoucherNo,
+            @DamageDate,  
+            @GodownId,
+            @SubItemCode,
+            @Unit,
+            @StockQty,
+            ISNULL(@BatchNo, 'NA'),
+            @CurrencyId,
+            @ExchangeRate,
+            @Quantity,
+            @Rate,
+            @AmountIn,
+            @TotalAmount,  
+            @EmployeeId,
+            @Comments
+        );
+        
+        UPDATE Stock 
+        SET StockQty = StockQty - @Quantity 
+        WHERE SubItemCode = @SubItemCode;
+        
+        COMMIT TRANSACTION;
+    END TRY
+    BEGIN CATCH
+        ROLLBACK TRANSACTION;
+        THROW;
+    END CATCH
+END;
+GO
+
+
+
+CREATE PROCEDURE SP_StockDamage_GetNextVoucherNo
+AS
+BEGIN
+    SET NOCOUNT ON;
+    
+    DECLARE @NextVoucherNo INT;
+    
+    SELECT @NextVoucherNo = ISNULL(MAX(VoucherNo), 0) + 1
+    FROM StockDamage;
+    
+    SELECT @NextVoucherNo AS NextVoucherNo;
 END;
 GO
 ```
@@ -400,7 +443,8 @@ public class DbHelper
       "subItemCode": "ITM001",
       "stockQty": 500.00
     }
-  ]
+  ],
+  "nextVoucherNo": 2
 }
 ```
 
@@ -414,17 +458,24 @@ public class DbHelper
 ```json
 [
   {
+    "damageDate": "2026-01-24",
     "godownId": 1,
+    "godownName": "Main Warehouse",
     "subItemCode": "ITM001",
-    "stockQty": 500.00,
+    "subItemName": "Iron Sheet",
+    "itemCode": "ITM002",
     "unit": "KG",
-    "batchNo": "BATCH001",
-    "currencyId": 2,
-    "exchangeRate": 110.50,
-    "quantity": 10.00,
-    "rate": 100.00,
-    "amountIn": 1000.00,
-    "employeeId": 1,
+    "stockQty": "298",
+    "batchNo": "NA",
+    "currencyId": "2",
+    "currencyName": "USD",
+    "exchangeRate": "110.5",
+    "quantity": "10",
+    "rate": "20",
+    "amountIn": "2000",
+    "totalAmount": "221000.00",
+    "employeeId": "1",
+    "employeeName": "Sayeda Tahmina", 
     "comments": "Damaged during transport"
   }
 ]
@@ -433,7 +484,7 @@ public class DbHelper
 **Response**:
 ```json
 {
-  "message": "Stock damage saved successfully"
+  "message": "Saved successfully"
 }
 ```
 
@@ -477,15 +528,14 @@ StockDamage/
 2. **Choose Warehouse**: Select the warehouse/godown from the dropdown
 3. **Select Item**: Choose the damaged item from the item list
 4. **View Stock**: Stock quantity will be automatically displayed
-5. **Enter Batch**: Select or enter the batch number
-6. **Select Currency**: Choose the currency for the transaction
-7. **Enter Quantity**: Input the quantity of damaged items
-8. **Enter Rate**: Specify the rate per unit
-9. **Enter Amount**: Input the amount in selected currency
-10. **View Total**: Total amount in BDT will be automatically calculated
-11. **Select Employee**: Choose the responsible employee
-12. **Add Comments**: Add any additional notes (optional)
-13. **Click Add**: Add the entry to the temporary table
+5. **Select Currency**: Choose the currency for the transaction
+6. **Enter Quantity**: Input the quantity of damaged items
+7. **Enter Rate**: Specify the rate per unit
+8. **Enter Amount**: Input the amount in selected currency
+9. **View Total**: Total amount in BDT will be automatically calculated
+10. **Select Employee**: Choose the responsible employee
+11. **Add Comments**: Add any additional notes (optional)
+12. **Click Add**: Add the entry to the temporary table
 
 ### Editing an Entry
 
