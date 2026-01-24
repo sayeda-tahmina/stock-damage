@@ -14,7 +14,7 @@ public class StockDamageService : IStockDamageService
 
     public List<GodownModel> GetGodowns() => _repo.GetGodowns();
     public List<SubItemCodeModel> GetItems() => _repo.GetItems();
-    public StockModel GetStock(string subItemCode) => _repo.GetStockByItem(subItemCode);
+    public List<StockModel> GetAllStock() => _repo.GetAllStock();
     public List<CurrencyModel> GetCurrencies() => _repo.GetCurrencies();
     public List<EmployeeModel> GetEmployees() => _repo.GetEmployees();
     public void Save(StockDamageModel model) => _repo.SaveStockDamage(model);

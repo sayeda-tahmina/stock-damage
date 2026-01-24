@@ -6,7 +6,7 @@ public interface IStockDamageRepository
 {
     List<GodownModel> GetGodowns();
     List<SubItemCodeModel> GetItems();
-    StockModel GetStockByItem(string subItemCode);
+    List<StockModel> GetAllStock();
     List<CurrencyModel> GetCurrencies();
     List<EmployeeModel> GetEmployees();
     void SaveStockDamage(StockDamageModel model);

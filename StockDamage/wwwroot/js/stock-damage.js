@@ -1,10 +1,14 @@
 let tempData = [];
+let resources = {
+    godowns: [],
+    items: [],
+    currencies: [],
+    employees: [],
+    stock: []
+};
 
 $(document).ready(function () {
-    loadGodowns();
-    loadItems();
-    loadCurrencies();
-    loadEmployees();
+    loadResources();
 
     $("#amountIn").on("input", function () {
         calculateTotalAmount();
@@ -32,6 +36,53 @@ $(document).ready(function () {
     });
 });
 
+function loadResources() {
+    $.get("/api/stock-damage/resources", function (data) {
+        resources = data;
+
+        populateGodowns(data.godowns);
+        populateItems(data.items);
+        populateCurrencies(data.currencies);
+        populateEmployees(data.employees);
+    }).fail(function(error) {
+        console.error("Error loading resources:", error);
+        alert("Failed to load resources. Please refresh the page.");
+    });
+}
+
+function populateGodowns(godowns) {
+    $("#godownId").append(`<option value="">Select</option>`);
+    godowns.forEach(x =>
+        $("#godownId").append(`<option value="${x.autoSlNo}">${x.godownName}</option>`));
+}
+
+function populateItems(items) {
+    $("#subItemCode").append(`<option value="">Select</option>`);
+    items.forEach(x =>
+        $("#subItemCode").append(
+            `<option value="${x.subItemCode}" data-unit="${x.unit}">
+                    ${x.subItemName}
+                 </option>`));
+}
+
+function populateCurrencies(currencies) {
+    $("#currencyId").append(`<option value="">Select</option>`);
+    currencies.forEach(x =>
+        $("#currencyId").append(
+            `<option value="${x.currencyId}" data-rate="${x.conversionRate}">
+                    ${x.currencyName}
+                 </option>`));
+}
+
+function populateEmployees(employees) {
+    $("#employeeId").append(`<option value="">Select</option>`);
+    employees.forEach(x =>
+        $("#employeeId").append(
+            `<option value="${x.employeeId}">
+                    ${x.employeeName}
+                 </option>`));
+}
+
 function validateNumberField($field, fieldName) {
     let value = parseFloat($field.val());
 
@@ -51,27 +102,8 @@ function calculateTotalAmount() {
     let exchangeRate = parseFloat($("#exchangeRate").val()) || 0;
 
     let totalAmount = amountIn * exchangeRate;
-    
+
     $("#totalAmount").val(totalAmount.toFixed(2));
-}
-
-function loadGodowns() {
-    $.get("/api/stock-damage/godowns", function (res) {
-        $("#godownId").append(`<option value="">Select</option>`);
-        res.forEach(x =>
-            $("#godownId").append(`<option value="${x.autoSlNo}">${x.godownName}</option>`));
-    });
-}
-
-function loadItems() {
-    $.get("/api/stock-damage/items", function (res) {
-        $("#subItemCode").append(`<option value="">Select</option>`);
-        res.forEach(x =>
-            $("#subItemCode").append(
-                `<option value="${x.subItemCode}" data-unit="${x.unit}">
-                        ${x.subItemName}
-                     </option>`));
-    });
 }
 
 $("#subItemCode").change(function () {
@@ -82,40 +114,19 @@ $("#subItemCode").change(function () {
     $("#unit").val(unit);
 
     if (code) {
-        $.get(`/api/stock-damage/stock/${code}`, function (res) {
-            $("#stockQty").val(res.stockQty);
-        });
+        let stockItem = resources.stock.find(s => s.subItemCode === code);
+        let stockQty = stockItem ? stockItem.stockQty : 0;
+        $("#stockQty").val(stockQty);
+    } else {
+        $("#stockQty").val("");
     }
 });
-
-function loadCurrencies() {
-    $.get("/api/stock-damage/currencies", function (res) {
-        $("#currencyId").append(`<option value="">Select</option>`);
-        res.forEach(x =>
-            $("#currencyId").append(
-                `<option value="${x.currencyId}" data-rate="${x.conversionRate}">
-                        ${x.currencyName}
-                     </option>`));
-    });
-}
 
 $("#currencyId").change(function () {
     $("#exchangeRate").val($(this).find(":selected").data("rate"));
 
     calculateTotalAmount();
 });
-
-function loadEmployees() {
-    $.get("/api/stock-damage/employees", function (res) {
-        $("#employeeId").append(`<option value="">Select</option>`);
-        res.forEach(x =>
-            $("#employeeId").append(
-                `<option value="${x.employeeId}">
-                        ${x.employeeName}
-                     </option>`));
-    });
-}
-
 
 function validateFields() {
     let isValid = true;

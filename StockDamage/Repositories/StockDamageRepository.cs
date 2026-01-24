@@ -62,22 +62,26 @@ public class StockDamageRepository : IStockDamageRepository
         return list;
     }
 
-    public StockModel GetStockByItem(string subItemCode)
+    public List<StockModel> GetAllStock()
     {
+        var list = new List<StockModel>();
+
         using var con = _db.GetConnection();
         using var cmd = new SqlCommand(
-            "SELECT StockQty FROM Stock WHERE SubItemCode = @SubItemCode", con);
-
-        cmd.Parameters.AddWithValue("@SubItemCode", subItemCode);
+            "SELECT SubItemCode, StockQty FROM Stock", con);
 
         con.Open();
-        var result = cmd.ExecuteScalar();
+        using var reader = cmd.ExecuteReader();
 
-        return new StockModel
+        while (reader.Read())
         {
-            SubItemCode = subItemCode,
-            StockQty = result != null ? Convert.ToDecimal(result) : 0
-        };
+            list.Add(new StockModel
+            {
+                SubItemCode = reader.GetString(0),
+                StockQty = reader.GetDecimal(1)
+            });
+        }
+        return list;
     }
 
     public List<CurrencyModel> GetCurrencies()

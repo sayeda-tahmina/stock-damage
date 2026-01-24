@@ -15,21 +15,19 @@ public class StockDamageController : ControllerBase
         _service = service;
     }
 
-    [HttpGet("godowns")]
-    public IActionResult GetGodowns() => Ok(_service.GetGodowns());
-
-    [HttpGet("items")]
-    public IActionResult GetItems() => Ok(_service.GetItems());
-
-    [HttpGet("stock/{subItemCode}")]
-    public IActionResult GetStock(string subItemCode)
-        => Ok(_service.GetStock(subItemCode));
-
-    [HttpGet("currencies")]
-    public IActionResult GetCurrencies() => Ok(_service.GetCurrencies());
-
-    [HttpGet("employees")]
-    public IActionResult GetEmployees() => Ok(_service.GetEmployees());
+    [HttpGet("resources")]
+    public IActionResult GetResources()
+    {
+        var resources = new
+        {
+            godowns = _service.GetGodowns(),
+            items = _service.GetItems(),
+            currencies = _service.GetCurrencies(),
+            employees = _service.GetEmployees(),
+            stock = _service.GetAllStock()  // *** ADDED: All stock data ***
+        };
+        return Ok(resources);
+    }
 
     [HttpPost("save")]
     public IActionResult Save([FromBody] List<StockDamageModel> models)
