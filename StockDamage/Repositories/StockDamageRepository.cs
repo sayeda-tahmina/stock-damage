@@ -127,6 +127,19 @@ public class StockDamageRepository : IStockDamageRepository
         }
         return list;
     }
+    
+    public int GetNextVoucherNo()
+    {
+        using var con = _db.GetConnection();
+        using var cmd = new SqlCommand("SP_StockDamage_GetNextVoucherNo", con);
+        
+        cmd.CommandType = CommandType.StoredProcedure;
+
+        con.Open();
+        var result = cmd.ExecuteScalar();
+
+        return result != null ? Convert.ToInt32(result) : 1;
+    }
 
     public void SaveStockDamage(StockDamageModel model)
     {
@@ -135,6 +148,8 @@ public class StockDamageRepository : IStockDamageRepository
 
         cmd.CommandType = CommandType.StoredProcedure;
 
+        cmd.Parameters.AddWithValue("@VoucherNo", model.VoucherNo);
+        cmd.Parameters.AddWithValue("@DamageDate", model.DamageDate);
         cmd.Parameters.AddWithValue("@GodownId", model.GodownId);
         cmd.Parameters.AddWithValue("@SubItemCode", model.SubItemCode);
         cmd.Parameters.AddWithValue("@StockQty", model.StockQty);
@@ -145,6 +160,7 @@ public class StockDamageRepository : IStockDamageRepository
         cmd.Parameters.AddWithValue("@Quantity", model.Quantity);
         cmd.Parameters.AddWithValue("@Rate", model.Rate);
         cmd.Parameters.AddWithValue("@AmountIn", model.AmountIn);
+        cmd.Parameters.AddWithValue("@TotalAmount", model.TotalAmount);
         cmd.Parameters.AddWithValue("@EmployeeId", model.EmployeeId);
         cmd.Parameters.AddWithValue("@Comments", model.Comments ?? "");
 

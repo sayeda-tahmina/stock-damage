@@ -24,7 +24,8 @@ public class StockDamageController : ControllerBase
             items = _service.GetItems(),
             currencies = _service.GetCurrencies(),
             employees = _service.GetEmployees(),
-            stock = _service.GetAllStock()  // *** ADDED: All stock data ***
+            stock = _service.GetAllStock(),
+            nextVoucherNo = _service.GetNextVoucherNo()
         };
         return Ok(resources);
     }
@@ -32,8 +33,11 @@ public class StockDamageController : ControllerBase
     [HttpPost("save")]
     public IActionResult Save([FromBody] List<StockDamageModel> models)
     {
+        int currentVoucherNo = _service.GetNextVoucherNo();
+        
         foreach (var item in models)
         {
+            item.VoucherNo = currentVoucherNo;
             _service.Save(item);
         }
         return Ok(new { message = "Stock damage saved successfully" });

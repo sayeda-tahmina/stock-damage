@@ -4,7 +4,8 @@ let resources = {
     items: [],
     currencies: [],
     employees: [],
-    stock: []
+    stock: [],
+    nextVoucherNo: 1
 };
 
 $(document).ready(function () {
@@ -40,6 +41,8 @@ function loadResources() {
     $.get("/api/stock-damage/resources", function (data) {
         resources = data;
 
+        $("#voucherNo").val(data.nextVoucherNo);
+        
         populateGodowns(data.godowns);
         populateItems(data.items);
         populateCurrencies(data.currencies);
@@ -104,6 +107,20 @@ function calculateTotalAmount() {
     let totalAmount = amountIn * exchangeRate;
 
     $("#totalAmount").val(totalAmount.toFixed(2));
+}
+
+function convertDateToISO(dateString) {
+    if (!dateString) return new Date().toISOString().split('T')[0];
+    
+    const parts = dateString.split('/');
+    if (parts.length === 3) {
+        const day = parts[0].padStart(2, '0');
+        const month = parts[1].padStart(2, '0');
+        const year = parts[2];
+        return `${year}-${month}-${day}`;
+    }
+    
+    return dateString;
 }
 
 $("#subItemCode").change(function () {
@@ -189,6 +206,7 @@ $("#btnAdd").click(function () {
     }
     
     let item = {
+        damageDate: convertDateToISO($("#date").val()),
         godownId: $("#godownId").val(),
         godownName: $("#godownId option:selected").text(),
         subItemCode: $("#subItemCode").val(),
@@ -305,6 +323,8 @@ $("#btnSave").click(function () {
     
     $("#btnSave").prop("disabled", true);
 
+    const currentVoucherNo = parseInt($("#voucherNo").val());
+
     $.ajax({
         url: "/api/stock-damage/save",
         method: "POST",
@@ -316,6 +336,10 @@ $("#btnSave").click(function () {
             setTimeout(function() {
                 alert("Saved successfully");
             }, 100);
+
+            resources.nextVoucherNo = currentVoucherNo + 1;
+            $("#voucherNo").val(resources.nextVoucherNo);
+            
             tempData = [];
             $("#tempTable").html(`
                 <tr>
@@ -339,15 +363,19 @@ $("#btnSave").click(function () {
 });
 
 function clearEntry() {
+    $("#godownId").val("");
     $("#subItemCode").val("");
     $("#itemCode").val("");
     $("#unit").val("");
     $("#stockQty").val("");
     $("#batchNo").val("NA");
+    $("#currencyId").val("");
     $("#quantity").val("");
     $("#rate").val("");
+    $("#exchangeRate").val("");
     $("#amountIn").val("");
     $("#totalAmount").val("0.00");
+    $("#employeeId").val("");
     $("#comments").val("");
 }
 

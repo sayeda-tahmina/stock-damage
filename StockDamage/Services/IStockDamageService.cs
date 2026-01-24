@@ -9,5 +9,6 @@ public interface IStockDamageService
     List<StockModel> GetAllStock();
     List<CurrencyModel> GetCurrencies();
     List<EmployeeModel> GetEmployees();
+    int GetNextVoucherNo();
     void Save(StockDamageModel model);
 }
