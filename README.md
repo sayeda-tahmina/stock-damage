@@ -112,7 +112,7 @@ A comprehensive ASP.NET Core MVC application for managing and tracking damaged s
 ### 1. Clone the Repository
 
 ```bash
-[git clone https://github.com/yourusername/stock-damage-management.git](https://github.com/sayeda-tahmina/stock-damage.git)
+git clone https://github.com/yourusername/stock-damage-management.git
 cd stock-damage-management
 ```
 
