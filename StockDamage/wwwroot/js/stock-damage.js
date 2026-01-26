@@ -26,6 +26,7 @@ $(document).ready(function () {
 
     $("#quantity").on("input", function() {
         validateNumberField($(this), "quantity");
+        updateStockDisplay();
     });
 
     $("#rate").on("input", function() {
@@ -131,13 +132,37 @@ $("#subItemCode").change(function () {
     $("#unit").val(unit);
 
     if (code) {
-        let stockItem = resources.stock.find(s => s.subItemCode === code);
-        let stockQty = stockItem ? stockItem.stockQty : 0;
-        $("#stockQty").val(stockQty);
+        let availableStock = getAvailableStock(code);
+        $("#stockQty").val(availableStock);
     } else {
         $("#stockQty").val("");
     }
 });
+
+function getAvailableStock(subItemCode) {
+    let stockItem = resources.stock.find(s => s.subItemCode === subItemCode);
+    let originalStock = stockItem ? stockItem.stockQty : 0;
+    
+    let tempTableQty = 0;
+    tempData.forEach(item => {
+        if (item.subItemCode === subItemCode) {
+            tempTableQty += parseFloat(item.quantity || 0);
+        }
+    });
+
+    return originalStock - tempTableQty;
+}
+
+function updateStockDisplay() {
+    let code = $("#subItemCode").val();
+    if (code) {
+        let availableStock = getAvailableStock(code);
+        let currentQuantity = parseFloat($("#quantity").val()) || 0;
+        let remainingStock = availableStock - currentQuantity;
+
+        $("#stockQty").val(availableStock);
+    }
+}
 
 $("#currencyId").change(function () {
     $("#exchangeRate").val($(this).find(":selected").data("rate"));
@@ -180,6 +205,15 @@ function validateFields() {
         $("#quantity").addClass("is-invalid");
         $("#quantity").after('<div class="invalid-feedback">Please enter a positive quantity</div>');
         isValid = false;
+    }
+
+    if ($("#subItemCode").val() && quantity > 0) {
+        let availableStock = getAvailableStock($("#subItemCode").val());
+        if (quantity > availableStock) {
+            $("#quantity").addClass("is-invalid");
+            $("#quantity").after(`<div class="invalid-feedback">Quantity cannot exceed available stock (${availableStock})</div>`);
+            isValid = false;
+        }
     }
 
     let rate = parseFloat($("#rate").val());
@@ -273,6 +307,8 @@ function removeRow(btn) {
     }
     
     updateGrandTotal();
+
+    updateStockDisplay();
 }
 
 function updateSerialNumbers() {
@@ -335,6 +371,7 @@ $("#btnSave").click(function () {
 
             setTimeout(function() {
                 alert("Saved successfully");
+                location.reload();
             }, 100);
 
             resources.nextVoucherNo = currentVoucherNo + 1;
